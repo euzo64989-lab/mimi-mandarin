@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ประวัติการเล่น - Mimi Mandarin</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#fff5f8;
+ color:#444;
+ padding:20px;
+}
+.container{
+ max-width:750px;
+ margin:auto;
+}
+h1{
+ text-align:center;
+ color:#e86b9a;
+}
+.card{
+ background:white;
+ padding:18px;
+ margin:15px 0;
+ border-radius:15px;
+ box-shadow:0 3px 12px #00000010;
+}
+.item{
+ border-bottom:1px solid #eee;
+ padding:14px 0;
+}
+.item:last-child{border:0}
+.score{
+ color:#e86b9a;
+ font-weight:bold;
+}
+button{
+ border:0;
+ border-radius:10px;
+ padding:12px 18px;
+ background:#ed82a9;
+ color:white;
+ font-size:15px;
+ margin:5px;
+ cursor:pointer;
+}
+.back{background:#777}
+.delete{background:#e45d68}
+.empty{
+ text-align:center;
+ color:#999;
+ padding:25px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+ <h1>📚 ประวัติการเล่น</h1>
+
+ <div class="card">
+  <h3>📊 สรุปการเล่น</h3>
+  <p id="total">จำนวนเกมที่เล่น: 0 ครั้ง</p>
+  <p id="average">คะแนนเฉลี่ย: 0</p>
+ </div>
+
+ <div class="card">
+  <h3>🕹️ ประวัติทั้งหมด</h3>
+  <div id="history"></div>
+ </div>
+
+ <div style="text-align:center">
+  <button class="back" onclick="location.href='index.html'">
+   🏠 กลับหน้าหลัก
+  </button>
+  <button class="delete" onclick="clearHistory()">
+   🗑️ ลบประวัติทั้งหมด
+  </button>
+ </div>
+</div>
+
+<script>
+function showHistory(){
+ const data=JSON.parse(
+  localStorage.getItem("mimiHistory")||"[]"
+ );
+
+ const area=document.getElementById("history");
+ document.getElementById("total").textContent=
+  "จำนวนเกมที่เล่น: "+data.length+" ครั้ง";
+
+ const avg=data.length
+  ?Math.round(data.reduce((sum,x)=>sum+Number(x.score||0),0)/data.length)
+  :0;
+
+ document.getElementById("average").textContent=
+  "คะแนนเฉลี่ย: "+avg;
+
+ if(data.length===0){
+  area.innerHTML='<div class="empty">ยังไม่มีประวัติการเล่น 💗</div>';
+  return;
+ }
+
+ area.innerHTML=[...data].reverse().map(x=>`
+  <div class="item">
+   <b>🎮 ${x.game}</b>
+   <p class="score">⭐ คะแนน: ${x.score}</p>
+   <p>🏆 ผล: ${x.result}</p>
+   <small>📅 ${x.date}</small>
+  </div>
+ `).join("");
+}
+
+function clearHistory(){
+ if(confirm("ต้องการลบประวัติทั้งหมดใช่ไหม?")){
+  localStorage.removeItem("mimiHistory");
+  showHistory();
+ }
+}
+
+showHistory();
+</script>
+</body>
+</html>
