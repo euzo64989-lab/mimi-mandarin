@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mimi Mandarin - เกมทายคำศัพท์</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#fff0f5,#e8f5ff);
+ color:#333;padding:20px
+}
+.container{
+ max-width:550px;margin:20px auto;background:white;
+ padding:25px;border-radius:22px;
+ box-shadow:0 5px 20px #0001;text-align:center
+}
+h1{color:#ed78a0}
+.progress{
+ background:#eee;height:12px;border-radius:20px;
+ overflow:hidden;margin:15px 0
+}
+.bar{height:100%;width:0;background:#ed78a0}
+.word{font-size:48px;color:#333;margin:20px 0}
+.pinyin{font-size:22px;color:#888}
+button{
+ border:0;border-radius:13px;padding:14px;
+ font-size:16px;cursor:pointer
+}
+.sound{background:#e8f5ff;color:#2875a8;margin:12px}
+.answers{display:grid;gap:10px;margin-top:20px}
+.answer{
+ background:#fff0f5;color:#444;border:2px solid #f7d4e1
+}
+.answer:disabled{opacity:1}
+.correct{background:#c9f7d5!important;border-color:#35ad62}
+.wrong{background:#ffd6d6!important;border-color:#e66}
+#next{background:#ed78a0;color:white;width:100%;margin-top:18px}
+#next:disabled{opacity:.4}
+.back{display:inline-block;margin-top:20px;color:#888}
+.small{color:#888;font-size:14px}
+</style>
+</head>
+<body>
+<div class="container">
+ <h1>🐼 Mimi Mandarin</h1>
+ <h2>เกมทายคำศัพท์ภาษาจีน</h2>
+ <p class="small">ระดับ ปวช.1 · จำนวน 20 ข้อ</p>
+
+ <div id="game">
+  <div style="display:flex;justify-content:space-between">
+   <b id="number">ข้อ 1 / 20</b>
+   <b id="score">คะแนน 0</b>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="word" id="word">你好</div>
+  <div class="pinyin" id="pinyin">Nǐ hǎo</div>
+  <p>คำศัพท์นี้มีความหมายว่าอะไร?</p>
+  <div class="answers" id="answers"></div>
+  <p id="feedback"></p>
+  <button id="next" onclick="nextQuestion()" disabled>ข้อถัดไป ➜</button>
+ </div>
+
+ <div id="result" hidden>
+  <h2>🎉 ทำแบบทดสอบเสร็จแล้ว!</h2>
+  <h1 id="finalScore"></h1>
+  <p id="message"></p>
+  <button id="next" onclick="location.reload()">🔄 เล่นอีกครั้ง</button>
+ </div>
+ <a class="back" href="index.html">← กลับหน้าหลัก</a>
+</div>
+
+<script>
+const questions = [
+ {w:"你好",p:"Nǐ hǎo",a:"สวัสดี",o:["ขอบคุณ","สวัสดี","ลาก่อน","ขอโทษ"]},
+ {w:"谢谢",p:"Xièxie",a:"ขอบคุณ",o:["สวัสดี","ขอโทษ","ขอบคุณ","ไม่เป็นไร"]},
+ {w:"再见",p:"Zàijiàn",a:"ลาก่อน",o:["ลาก่อน","สวัสดี","เพื่อน","ครู"]},
+ {w:"学生",p:"Xuésheng",a:"นักเรียน",o:["ครู","นักเรียน","หมอ","พนักงาน"]},
+ {w:"老师",p:"Lǎoshī",a:"ครู",o:["นักเรียน","เพื่อน","ครู","พ่อ"]},
+ {w:"学校",p:"Xuéxiào",a:"โรงเรียน",o:["โรงพยาบาล","บ้าน","โรงเรียน","ร้านค้า"]},
+ {w:"朋友",p:"Péngyou",a:"เพื่อน",o:["เพื่อน","ครอบครัว","ครู","นักเรียน"]},
+ {w:"电脑",p:"Diànnǎo",a:"คอมพิวเตอร์",o:["โทรศัพท์","โทรทัศน์","คอมพิวเตอร์","หนังสือ"]},
+ {w:"手机",p:"Shǒujī",a:"โทรศัพท์มือถือ",o:["คอมพิวเตอร์","โทรศัพท์มือถือ","กล้อง","นาฬิกา"]},
+ {w:"书",p:"Shū",a:"หนังสือ",o:["ปากกา","โต๊ะ","หนังสือ","กระเป๋า"]},
+ {w:"水",p:"Shuǐ",a:"น้ำ",o:["ข้าว","น้ำ","นม","ชา"]},
+ {w:"吃饭",p:"Chī fàn",a:"กินข้าว",o:["ดื่มน้ำ","นอนหลับ","กินข้าว","ไปเรียน"]},
+ {w:"中国",p:"Zhōngguó",a:"ประเทศจีน",o:["ประเทศไทย","ประเทศญี่ปุ่น","ประเทศเกาหลี","ประเทศจีน"]},
+ {w:"泰国",p:"Tàiguó",a:"ประเทศไทย",o:["ประเทศไทย","ประเทศจีน","ประเทศอังกฤษ","ประเทศญี่ปุ่น"]},
+ {w:"你好，我叫小明",p:"Nǐ hǎo, wǒ jiào Xiǎomíng",a:"สวัสดี ฉันชื่อเสี่ยวหมิง",o:["ฉันเป็นนักเรียน","สวัสดี ฉันชื่อเสี่ยวหมิง","ฉันชอบประเทศจีน","ลาก่อนเพื่อน"]},
+ {w:"你叫什么名字？",p:"Nǐ jiào shénme míngzi?",a:"คุณชื่ออะไร",o:["คุณอายุเท่าไร","คุณอยู่ที่ไหน","คุณชื่ออะไร","คุณทำงานอะไร"]},
+ {w:"我是一名学生",p:"Wǒ shì yì míng xuésheng",a:"ฉันเป็นนักเรียน",o:["ฉันเป็นครู","ฉันเป็นนักเรียน","ฉันเป็นหมอ","ฉันเป็นเพื่อน"]},
+ {w:"多少",p:"Duōshao",a:"เท่าไร",o:["ที่ไหน","เมื่อไร","เท่าไร","ใคร"]},
+ {w:"再说一次",p:"Zài shuō yí cì",a:"พูดอีกครั้ง",o:["พูดช้า ๆ","พูดอีกครั้ง","ขอบคุณ","ลาก่อน"]},
+ {w:"请问",p:"Qǐngwèn",a:"ขอสอบถาม",o:["ขอโทษ","สวัสดี","ขอสอบถาม","ไม่เป็นไร"]}
+];
+
+let index=0,score=0,answered=false;
+function showQuestion(){
+ answered=false;
+ const q=questions[index];
+ document.getElementById("number").textContent=`ข้อ ${index+1} / 20`;
+ document.getElementById("score").textContent=`คะแนน ${score}`;
+ document.getElementById("bar").style.width=(index/20*100)+"%";
+ document.getElementById("word").textContent=q.w;
+ document.getElementById("pinyin").textContent=q.p;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").disabled=true;
+ const area=document.getElementById("answers");
+ area.innerHTML="";
+ [...q.o].sort(()=>Math.random()-.5).forEach(choice=>{
+  const b=document.createElement("button");
+  b.className="answer";
+  b.textContent=choice;
+  b.onclick=()=>checkAnswer(b,choice);
+  area.appendChild(b);
+ });
+}
+function checkAnswer(btn,choice){
+ if(answered)return;
+ answered=true;
+ const q=questions[index];
+ const buttons=document.querySelectorAll(".answer");
+ buttons.forEach(b=>{
+  b.disabled=true;
+  if(b.textContent===q.a)b.classList.add("correct");
+ });
+ if(choice===q.a){
+  score+=10;
+  document.getElementById("feedback").textContent="✅ ถูกต้อง! ได้รับ 10 XP";
+ }else{
+  btn.classList.add("wrong");
+  document.getElementById("feedback").textContent="❌ ยังไม่ถูก คำตอบคือ "+q.a;
+ }
+ document.getElementById("score").textContent="คะแนน "+score;
+ document.getElementById("next").disabled=false;
+ document.getElementById("next").textContent=
+  index===19?"ดูผลคะแนน 🏆":"ข้อถัดไป ➜";
+}
+function nextQuestion(){
+ if(!answered)return;
+ index++;
+ if(index<20){showQuestion();return;}
+ document.getElementById("game").hidden=true;
+ document.getElementById("result").hidden=false;
+ document.getElementById("finalScore").textContent=score+" / 200 XP";
+ document.getElementById("message").textContent=
+  score>=140?"🎉 ยอดเยี่ยม! ผ่านเกณฑ์ 70%":"💪 ยังไม่ผ่านเกณฑ์ 70% ลองฝึกอีกครั้งนะ";
+ document.getElementById("bar").style.width="100%";
+}
+showQuestion();
+</script>
+</body>
+</html>
