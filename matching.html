@@ -171,8 +171,15 @@ function choose(el){
       locked=false;
 
       if(matched===10){
-        document.getElementById("message").textContent=
-          "ยอดเยี่ยม! จบเกมแล้ว ได้ "+score+" คะแนน 🏆";
+  document.getElementById("message").textContent=
+    "ยอดเยี่ยม! จบเกมแล้ว ได้ "+score+" คะแนน 🏆";
+
+  saveHistory(
+    "เกมจับคู่คำศัพท์",
+    score,
+    score>=70?"ผ่าน":"ไม่ผ่าน"
+  );
+}
       }
     }else{
       document.getElementById("message").textContent="ยังไม่ถูก ลองอีกครั้งนะ!";
@@ -186,6 +193,20 @@ function choose(el){
   }
 }
 
+  function saveHistory(game, score, result){
+ const history = JSON.parse(
+  localStorage.getItem("mimiHistory") || "[]"
+ );
+
+ history.push({
+  game: game,
+  score: score,
+  result: result,
+  date: new Date().toLocaleString("th-TH")
+ });
+
+ localStorage.setItem("mimiHistory",JSON.stringify(history));
+}
 newGame();
 </script>
 </body>
