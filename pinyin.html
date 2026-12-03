@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mimi Mandarin - ฝึกพินอิน</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#fff7fb;
+ color:#44334d;
+}
+header{
+ background:#d98bc5;
+ color:white;
+ padding:20px;
+ text-align:center;
+}
+.container{
+ max-width:650px;
+ margin:25px auto;
+ padding:20px;
+}
+.card{
+ background:white;
+ padding:22px;
+ border-radius:18px;
+ box-shadow:0 4px 15px #00000012;
+ margin-bottom:18px;
+ text-align:center;
+}
+h2{color:#bd65a5}
+.pinyin{
+ font-size:42px;
+ font-weight:bold;
+ color:#bd65a5;
+ margin:15px;
+}
+button{
+ border:0;
+ border-radius:12px;
+ padding:12px 18px;
+ margin:6px;
+ font-size:16px;
+ cursor:pointer;
+}
+.option{
+ display:block;
+ width:100%;
+ background:#f5e5f1;
+ color:#543d50;
+}
+.option:active{background:#e8b9dc}
+.main{
+ background:#bd65a5;
+ color:white;
+}
+button:disabled{opacity:.6}
+#feedback{font-weight:bold;margin:15px}
+.progress{
+ background:#eee;
+ height:12px;
+ border-radius:20px;
+ overflow:hidden;
+}
+#bar{
+ background:#bd65a5;
+ height:100%;
+ width:0%;
+}
+.small{color:#888;font-size:14px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <h1>🐼 Mimi Mandarin</h1>
+ <p>เกมฝึกพินอินภาษาจีน</p>
+</header>
+
+<div class="container">
+
+ <div class="card">
+  <h2>🎯 ฝึกอ่านพินอิน</h2>
+  <p>เลือกรูปแบบคำอ่านที่ถูกต้อง</p>
+  <div class="progress">
+   <div id="bar"></div>
+  </div>
+  <p id="count">ข้อ 1 / 10</p>
+  <div class="pinyin" id="word">mā</div>
+  <button class="main" onclick="speak()">🔊 ฟังเสียง</button>
+  <div id="options"></div>
+  <p id="feedback"></p>
+  <button class="main" id="next" onclick="nextQuestion()" disabled>
+   ข้อถัดไป ➜
+  </button>
+ </div>
+
+ <div class="card">
+  <h2>📚 ความรู้เรื่องพินอิน</h2>
+  <p>พินอิน (Pinyin) คือระบบการเขียนเสียงอ่านภาษาจีนด้วยตัวอักษรโรมัน</p>
+  <p>เสียงวรรณยุกต์ภาษาจีนกลางมี 4 เสียงหลัก</p>
+  <p>ā เสียงที่ 1 สูงเรียบ</p>
+  <p>á เสียงที่ 2 เสียงสูงขึ้น</p>
+  <p>ǎ เสียงที่ 3 เสียงต่ำแล้วสูงขึ้น</p>
+  <p>à เสียงที่ 4 เสียงตกลงอย่างรวดเร็ว</p>
+ </div>
+
+ <button class="main" onclick="location.href='index.html'">
+  🏠 กลับหน้าหลัก
+ </button>
+
+</div>
+
+<script>
+const questions=[
+ {word:"mā",choices:["เสียงที่ 1","เสียงที่ 2","เสียงที่ 3","เสียงที่ 4"],answer:0,meaning:"แม่"},
+ {word:"má",choices:["เสียงที่ 1","เสียงที่ 2","เสียงที่ 3","เสียงที่ 4"],answer:1,meaning:"ป่าน"},
+ {word:"mǎ",choices:["เสียงที่ 1","เสียงที่ 2","เสียงที่ 3","เสียงที่ 4"],answer:2,meaning:"ม้า"},
+ {word:"mà",choices:["เสียงที่ 1","เสียงที่ 2","เสียงที่ 3","เสียงที่ 4"],answer:3,meaning:"ด่า"},
+ {word:"nǐ",choices:["เสียงที่ 1","เสียงที่ 2","เสียงที่ 3","เสียงที่ 4"],answer:2,meaning:"คุณ"},
+ {word:"hǎo",choices:["เสียงที่ 1","เสียงที่ 2","เสียงที่ 3","เสียงที่ 4"],answer:2,meaning:"ดี"},
+ {word:"bā",choices:["เสียงที่ 1","เสียงที่ 2","เสียงที่ 3","เสียงที่ 4"],answer:0,meaning:"แปด"},
+ {word:"shí",choices:["เสียงที่ 1","เสียงที่ 2","เสียงที่ 3","เสียงที่ 4"],answer:1,meaning:"สิบ"},
+ {word:"dà",choices:["เสียงที่ 1","เสียงที่ 2","เสียงที่ 3","เสียงที่ 4"],answer:3,meaning:"ใหญ่"},
+ {word:"xiǎo",choices:["เสียงที่ 1","เสียงที่ 2","เสียงที่ 3","เสียงที่ 4"],answer:2,meaning:"เล็ก"}
+];
+
+let current=0;
+let score=0;
+let answered=false;
+
+function showQuestion(){
+ answered=false;
+ const q=questions[current];
+
+ document.getElementById("word").textContent=q.word;
+ document.getElementById("count").textContent=
+  `ข้อ ${current+1} / ${questions.length}`;
+ document.getElementById("bar").style.width=
+  (current/questions.length*100)+"%";
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").disabled=true;
+
+ const area=document.getElementById("options");
+ area.innerHTML="";
+
+ q.choices.forEach((choice,index)=>{
+  const btn=document.createElement("button");
+  btn.className="option";
+  btn.textContent=choice;
+  btn.onclick=()=>checkAnswer(index);
+  area.appendChild(btn);
+ });
+}
+
+function checkAnswer(index){
+ if(answered)return;
+ answered=true;
+
+ const q=questions[current];
+ const buttons=document.querySelectorAll(".option");
+
+ buttons.forEach((btn,i)=>{
+  btn.disabled=true;
+  if(i===q.answer)btn.style.background="#c9f0d3";
+  else if(i===index)btn.style.background="#ffd0d0";
+ });
+
+ const feedback=document.getElementById("feedback");
+
+ if(index===q.answer){
+  score+=10;
+  feedback.textContent="✅ ถูกต้อง! +10 คะแนน";
+  feedback.style.color="green";
+ }else{
+  feedback.textContent=
+   "❌ ยังไม่ถูก คำตอบคือ "+q.choices[q.answer];
+  feedback.style.color="red";
+ }
+
+ feedback.textContent+=" | ความหมาย: "+q.meaning;
+ document.getElementById("next").disabled=false;
+}
+
+function nextQuestion(){
+ if(!answered)return;
+ current++;
+
+ if(current>=questions.length){
+  document.querySelector(".container").innerHTML=`
+   <div class="card">
+    <h2>🎉 จบเกมแล้ว!</h2>
+    <div class="pinyin">${score} / 100</div>
+    <p>คะแนนของเพื่อน</p>
+    <p>${score>=70?"เก่งมาก! ผ่านเกณฑ์แล้ว 🏆":"พยายามอีกนิดนะ สู้ ๆ 💗"}</p>
+    <button class="main" onclick="location.reload()">🔄 เล่นอีกครั้ง</button>
+    <button class="main" onclick="location.href='index.html'">🏠 หน้าหลัก</button>
+   </div>`;
+  return;
+ }
+ showQuestion();
+}
+
+function speak(){
+ const word=document.getElementById("word").textContent;
+ const audio = new Audio(
+  "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=" 
+  + encodeURIComponent(word)
+ );
+
+ audio.play().catch(()=>{
+  alert("ไม่สามารถเล่นเสียงได้ กรุณาตรวจสอบอินเทอร์เน็ต");
+ });
+}
+
+showQuestion();
+</script>
+
+</body>
+</html>
