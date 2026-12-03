@@ -95,6 +95,7 @@ button{
 
 </div>
 
+
 <script>
 const words = [
  {cn:"你好",py:"Nǐ hǎo",th:"สวัสดี"},
@@ -115,15 +116,18 @@ let score = 0;
 let locked = false;
 
 function newGame(){
-  selected=[];
-  matched=0;
-  score=0;
-  locked=false;
-  document.getElementById("score").textContent=score;
-  document.getElementById("progress").textContent="0/10";
-  document.getElementById("message").textContent="เลือกคำศัพท์ 2 ช่องที่มีความหมายตรงกัน";
+  selected = [];
+  matched = 0;
+  score = 0;
+  locked = false;
 
-  let cards=[];
+  document.getElementById("score").textContent = score;
+  document.getElementById("progress").textContent = "0/10";
+  document.getElementById("message").textContent =
+    "เลือกคำศัพท์ 2 ช่องที่มีความหมายตรงกัน";
+
+  let cards = [];
+
   words.forEach((w,i)=>{
     cards.push({id:i,text:w.cn+"<br>"+w.py});
     cards.push({id:i,text:w.th});
@@ -131,15 +135,15 @@ function newGame(){
 
   cards.sort(()=>Math.random()-.5);
 
-  const board=document.getElementById("board");
-  board.innerHTML="";
+  const board = document.getElementById("board");
+  board.innerHTML = "";
 
   cards.forEach(card=>{
-    const el=document.createElement("div");
-    el.className="item";
-    el.innerHTML=card.text;
-    el.dataset.id=card.id;
-    el.onclick=()=>choose(el);
+    const el = document.createElement("div");
+    el.className = "item";
+    el.innerHTML = card.text;
+    el.dataset.id = card.id;
+    el.onclick = ()=>choose(el);
     board.appendChild(el);
   });
 }
@@ -151,63 +155,74 @@ function choose(el){
   el.classList.add("selected");
   selected.push(el);
 
-  if(selected.length===2){
-    locked=true;
-    const [a,b]=selected;
+  if(selected.length === 2){
+    locked = true;
 
-    if(a.dataset.id===b.dataset.id){
+    const [a,b] = selected;
+
+    if(a.dataset.id === b.dataset.id){
+
       a.classList.remove("selected");
       b.classList.remove("selected");
+
       a.classList.add("correct");
       b.classList.add("correct");
 
       matched++;
-      score+=10;
-      document.getElementById("score").textContent=score;
-      document.getElementById("progress").textContent=matched+"/10";
-      document.getElementById("message").textContent="เก่งมาก! จับคู่ถูกต้อง 🎉";
+      score += 10;
 
-      selected=[];
-      locked=false;
+      document.getElementById("score").textContent = score;
+      document.getElementById("progress").textContent =
+        matched + "/10";
 
-      if(matched===10){
-  document.getElementById("message").textContent=
-    "ยอดเยี่ยม! จบเกมแล้ว ได้ "+score+" คะแนน 🏆";
+      document.getElementById("message").textContent =
+        "เก่งมาก! จับคู่ถูกต้อง 🎉";
 
-  saveHistory(
-    "เกมจับคู่คำศัพท์",
-    score,
-    score>=70?"ผ่าน":"ไม่ผ่าน"
-  );
-}
+      selected = [];
+      locked = false;
+
+      if(matched === 10){
+        document.getElementById("message").textContent =
+          "ยอดเยี่ยม! จบเกมแล้ว ได้ "+score+" คะแนน 🏆";
+
+        saveHistory(
+          "เกมจับคู่คำศัพท์",
+          score,
+          score >= 70 ? "ผ่าน" : "ไม่ผ่าน"
+        );
       }
+
     }else{
-      document.getElementById("message").textContent="ยังไม่ถูก ลองอีกครั้งนะ!";
+      document.getElementById("message").textContent =
+        "ยังไม่ถูก ลองอีกครั้งนะ!";
+
       setTimeout(()=>{
         a.classList.remove("selected");
         b.classList.remove("selected");
-        selected=[];
-        locked=false;
+        selected = [];
+        locked = false;
       },700);
     }
   }
 }
 
-  function saveHistory(game, score, result){
- const history = JSON.parse(
-  localStorage.getItem("mimiHistory") || "[]"
- );
+function saveHistory(game, score, result){
+  const history = JSON.parse(
+    localStorage.getItem("mimiHistory") || "[]"
+  );
 
- history.push({
-  game: game,
-  score: score,
-  result: result,
-  date: new Date().toLocaleString("th-TH")
- });
+  history.push({
+    game: game,
+    score: score,
+    result: result,
+    date: new Date().toLocaleString("th-TH")
+  });
 
- localStorage.setItem("mimiHistory",JSON.stringify(history));
+  localStorage.setItem("mimiHistory",JSON.stringify(history));
 }
+
 newGame();
 </script>
+
 </body>
 </html>
