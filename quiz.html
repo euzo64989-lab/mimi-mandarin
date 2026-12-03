@@ -145,6 +145,12 @@ function nextQuestion(){
  document.getElementById("game").hidden=true;
  document.getElementById("result").hidden=false;
  document.getElementById("finalScore").textContent=score+" / 200 XP";
+
+ saveHistory(
+ "เกมทายคำศัพท์",
+ score,
+ score>=140?"ผ่าน":"ไม่ผ่าน"
+);
  document.getElementById("message").textContent=
   score>=140?"🎉 ยอดเยี่ยม! ผ่านเกณฑ์ 70%":"💪 ยังไม่ผ่านเกณฑ์ 70% ลองฝึกอีกครั้งนะ";
  document.getElementById("bar").style.width="100%";
