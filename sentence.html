@@ -180,6 +180,11 @@ function nextQuestion(){
   document.getElementById("game").style.display="none";
   document.getElementById("result").style.display="block";
   document.getElementById("score").textContent=points+" / 100 คะแนน";
+  saveHistory(
+ "เกมเติมประโยค",
+ points,
+ points>=70?"ผ่าน":"ไม่ผ่าน"
+);
   document.getElementById("message").textContent=
   points>=70?"ยอดเยี่ยม! ผ่านการฝึกแล้ว 🎊":"พยายามอีกนิดนะ ลองเล่นใหม่ได้เลย";
  }
@@ -191,6 +196,21 @@ function restart(){
  document.getElementById("game").style.display="block";
  document.getElementById("result").style.display="none";
  showQuestion();
+}
+
+ function saveHistory(game, score, result){
+ const history = JSON.parse(
+  localStorage.getItem("mimiHistory") || "[]"
+ );
+
+ history.push({
+  game: game,
+  score: score,
+  result: result,
+  date: new Date().toLocaleString("th-TH")
+ });
+
+ localStorage.setItem("mimiHistory",JSON.stringify(history));
 }
 showQuestion();
 </script>
