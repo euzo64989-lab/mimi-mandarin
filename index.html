@@ -3,81 +3,98 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Mimi Mandarin 🐼</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mimi Mandarin - สนุกกับภาษาจีน</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#fff5e8;color:#70452e;font-family:Arial,sans-serif;text-align:center}
-header{background:#ffdfaa;padding:22px}
-main{max-width:600px;margin:20px auto;padding:15px}
-.card{background:white;padding:22px;margin:15px 0;border-radius:20px;box-shadow:0 4px 12px #e8d5bf}
-button{background:#f4b94f;color:#70452e;border:0;padding:13px;margin:5px;border-radius:12px;font-size:16px}
-button:disabled{opacity:.6}
-#answers{display:flex;flex-wrap:wrap;justify-content:center}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#fff5fb;color:#49364f;
+}
+header{
+ background:#fff;padding:16px 6%;
+ display:flex;justify-content:space-between;
+ align-items:center;box-shadow:0 2px 12px #0000000c;
+}
+.logo{font-size:22px;font-weight:bold;color:#d65ca8}
+nav a{margin-left:14px;color:#76536f;text-decoration:none;font-size:14px}
+.hero{text-align:center;padding:55px 20px 35px}
+.hero h1{font-size:34px;color:#c84d9b;margin:10px}
+.hero p{color:#806d83;line-height:1.7}
+.btn{
+ display:inline-block;background:#df72b5;color:white;
+ padding:13px 25px;border-radius:30px;
+ text-decoration:none;font-weight:bold;margin-top:12px;
+}
+.mascot{font-size:75px;margin:15px}
+.container{max-width:950px;margin:auto;padding:20px}
+.section-title{text-align:center;color:#bd5596}
+.games{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:16px;margin-top:22px
+}
+.game{
+ background:white;padding:23px 15px;border-radius:20px;
+ text-align:center;box-shadow:0 5px 18px #d9a8ca30;
+}
+.game .emoji{font-size:42px}
+.game h3{margin:12px 0 5px}
+.game p{font-size:14px;color:#8c7b8d}
+footer{text-align:center;padding:25px;color:#9b8195;font-size:13px}
 </style>
 </head>
 <body>
+
 <header>
-<h1>🐼 Mimi Mandarin</h1>
-<p>ผจญภัยในโลกภาษาจีน 🇨🇳</p>
+ <div class="logo">🐼 Mimi Mandarin</div>
+ <nav>
+  <a href="#home">หน้าแรก</a>
+  <a href="#games">เกมฝึกภาษา</a>
+ </nav>
 </header>
-<main>
-<div class="card">
-<h2>你好! ยินดีต้อนรับ</h2>
-<p>มาฝึกภาษาจีนกันเถอะ!</p>
-<h3>⭐ คะแนน: <span id="score">0</span></h3>
-<h3>🏆 เลเวล: <span id="level">1</span></h3>
-</div>
-<div class="card">
-<h2>📚 เกมทายคำศัพท์</h2>
-<h3 id="question"></h3>
-<div id="answers"></div>
-<p id="result"></p>
-<button onclick="nextQuestion()">ข้อถัดไป ➜</button>
-</div>
+
+<section class="hero" id="home">
+ <div class="mascot">🐼🎋</div>
+ <h1>เรียนภาษาจีนให้สนุก!</h1>
+ <p>ฝึกภาษาจีนผ่านเกมแสนสนุก<br>
+ เรียนรู้คำศัพท์ เพิ่มคะแนน และเก็บเลเวลไปด้วยกัน</p>
+ <a class="btn" href="#games">เริ่มเรียนเลย ✨</a>
+</section>
+
+<main class="container" id="games">
+ <h2 class="section-title">🎮 เลือกเกมที่อยากเล่น</h2>
+ <div class="games">
+
+  <div class="game">
+   <div class="emoji">📚</div>
+   <h3>เกมทายคำศัพท์</h3>
+   <p>ฝึกจำคำศัพท์ภาษาจีน</p>
+  </div>
+
+  <div class="game">
+   <div class="emoji">🧩</div>
+   <h3>เกมจับคู่คำศัพท์</h3>
+   <p>จับคู่ภาษาจีนกับภาษาไทย</p>
+  </div>
+
+  <div class="game">
+   <div class="emoji">✏️</div>
+   <h3>เกมเติมประโยค</h3>
+   <p>ฝึกสร้างประโยคภาษาจีน</p>
+  </div>
+
+  <div class="game">
+   <div class="emoji">🔊</div>
+   <h3>เกมฝึกพินอิน</h3>
+   <p>ฝึกอ่านและออกเสียง</p>
+  </div>
+
+ </div>
 </main>
-<script>
-const questions=[
-{q:"你好 แปลว่าอะไร?",a:["สวัสดี","ขอบคุณ","ลาก่อน"],c:"สวัสดี"},
-{q:"谢谢 แปลว่าอะไร?",a:["ขอโทษ","ขอบคุณ","สวัสดี"],c:"ขอบคุณ"},
-{q:"再见 แปลว่าอะไร?",a:["ลาก่อน","เพื่อน","น้ำ"],c:"ลาก่อน"},
-{q:"水 แปลว่าอะไร?",a:["ข้าว","น้ำ","ชา"],c:"น้ำ"},
-{q:"朋友 แปลว่าอะไร?",a:["ครู","เพื่อน","นักเรียน"],c:"เพื่อน"}
-];
-let score=0,current=0,answered=false;
-function showQuestion(){
-answered=false;
-let q=questions[current];
-document.getElementById("question").textContent=q.q;
-document.getElementById("result").textContent="";
-let area=document.getElementById("answers");
-area.innerHTML="";
-q.a.forEach(answer=>{
-let b=document.createElement("button");
-b.textContent=answer;
-b.onclick=()=>check(answer);
-area.appendChild(b);
-});
-}
-function check(answer){
-if(answered)return;
-answered=true;
-let q=questions[current];
-if(answer===q.c){
-score+=10;
-document.getElementById("result").textContent="🎉 ถูกต้อง +10 XP";
-}else{
-document.getElementById("result").textContent="💡 เฉลย: "+q.c;
-}
-document.getElementById("score").textContent=score;
-document.getElementById("level").textContent=Math.floor(score/50)+1;
-document.querySelectorAll("#answers button").forEach(b=>b.disabled=true);
-}
-function nextQuestion(){
-current=(current+1)%questions.length;
-showQuestion();
-}
-showQuestion();
-</script>
+
+<footer>
+🐼 Mimi Mandarin | เรียนภาษาจีนอย่างสนุก
+</footer>
+
 </body>
 </html>
