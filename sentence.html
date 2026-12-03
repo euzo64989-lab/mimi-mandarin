@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mimi Mandarin - เกมเติมประโยค</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#fff5f8;
+ color:#333;
+}
+header{
+ background:#ff80ab;
+ color:white;
+ padding:18px;
+ text-align:center;
+ font-size:23px;
+ font-weight:bold;
+}
+.container{
+ max-width:600px;
+ margin:25px auto;
+ padding:20px;
+}
+.card{
+ background:white;
+ padding:25px;
+ border-radius:18px;
+ box-shadow:0 4px 15px #0001;
+ text-align:center;
+}
+.progress{
+ color:#888;
+ margin-bottom:15px;
+}
+.chinese{
+ font-size:29px;
+ font-weight:bold;
+ color:#e91e63;
+ margin:20px 0;
+}
+.meaning{
+ color:#666;
+ margin-bottom:20px;
+}
+.options{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:12px;
+}
+button{
+ border:0;
+ border-radius:12px;
+ padding:14px;
+ font-size:17px;
+ cursor:pointer;
+}
+.option{
+ background:#fce4ec;
+ color:#ad1457;
+}
+.option:disabled{opacity:.65;cursor:default}
+.option.correct{background:#c8e6c9;color:#256029}
+.option.wrong{background:#ffcdd2;color:#b71c1c}
+#feedback{
+ min-height:28px;
+ margin:18px 0;
+ font-weight:bold;
+}
+.next{
+ background:#ff4081;
+ color:white;
+ width:100%;
+}
+.back{
+ display:block;
+ text-align:center;
+ margin-top:20px;
+ color:#e91e63;
+ text-decoration:none;
+}
+#result{display:none}
+</style>
+</head>
+<body>
+
+<header>🐼 Mimi Mandarin</header>
+
+<div class="container">
+<div class="card" id="game">
+<h2>📝 เกมเติมประโยคภาษาจีน</h2>
+<div class="progress" id="progress"></div>
+<div class="chinese" id="question"></div>
+<div class="meaning" id="meaning"></div>
+<div class="options" id="options"></div>
+<div id="feedback"></div>
+<button class="next" id="next" onclick="nextQuestion()" style="display:none">ข้อต่อไป ➜</button>
+</div>
+
+<div class="card" id="result">
+<h2>🎉 เล่นจบแล้ว!</h2>
+<h1 id="score"></h1>
+<p id="message"></p>
+<button class="next" onclick="restart()">เล่นอีกครั้ง</button>
+</div>
+
+<a class="back" href="index.html">← กลับหน้าหลัก</a>
+</div>
+
+<script>
+const questions=[
+{q:"我 ___ 学生。",m:"ฉันเป็นนักเรียน",a:"是",o:["是","有","在","叫"]},
+{q:"你 ___ 叫什么名字？",m:"คุณชื่ออะไร",a:"叫",o:["吃","叫","看","听"]},
+{q:"我 ___ 十六岁。",m:"ฉันอายุ 16 ปี",a:"今年",o:["今天","明天","今年","昨天"]},
+{q:"他是我的 ___。",m:"เขาเป็นเพื่อนของฉัน",a:"朋友",o:["老师","朋友","学校","电脑"]},
+{q:"我在 ___ 学习。",m:"ฉันเรียนอยู่ที่โรงเรียน",a:"学校",o:["学校","手机","朋友","老师"]},
+{q:"我喜欢 ___ 中文。",m:"ฉันชอบเรียนภาษาจีน",a:"学习",o:["喝","吃","学习","睡觉"]},
+{q:"老师 ___ 中文。",m:"คุณครูพูดภาษาจีน",a:"说",o:["说","吃","买","走"]},
+{q:"我用 ___ 打电话。",m:"ฉันใช้โทรศัพท์มือถือโทรศัพท์",a:"手机",o:["电脑","手机","书","桌子"]},
+{q:"今天 ___ 星期一。",m:"วันนี้เป็นวันจันทร์",a:"是",o:["有","是","叫","在"]},
+{q:"谢谢你！不 ___！",m:"ขอบคุณนะ ไม่เป็นไร",a:"客气",o:["客气","学习","朋友","再见"]}
+];
+
+let current=0;
+let points=0;
+let answered=false;
+
+function showQuestion(){
+ answered=false;
+ const q=questions[current];
+ document.getElementById("progress").textContent=
+ "ข้อที่ "+(current+1)+" / "+questions.length+" | คะแนน "+points;
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("meaning").textContent=q.m;
+ document.getElementById("feedback").textContent="";
+ document.getElementById("next").style.display="none";
+ const area=document.getElementById("options");
+ area.innerHTML="";
+ q.o.forEach(word=>{
+  const btn=document.createElement("button");
+  btn.className="option";
+  btn.textContent=word;
+  btn.onclick=()=>checkAnswer(word,btn);
+  area.appendChild(btn);
+ });
+}
+
+function checkAnswer(word,btn){
+ if(answered)return;
+ answered=true;
+ const q=questions[current];
+ const buttons=document.querySelectorAll(".option");
+ buttons.forEach(b=>{
+  b.disabled=true;
+  if(b.textContent===q.a)b.classList.add("correct");
+ });
+ if(word===q.a){
+  points+=10;
+  document.getElementById("feedback").textContent="✅ ถูกต้อง! เก่งมาก +10 คะแนน";
+ }else{
+  btn.classList.add("wrong");
+  document.getElementById("feedback").textContent="❌ ยังไม่ถูก คำตอบคือ "+q.a;
+ }
+ document.getElementById("progress").textContent=
+ "ข้อที่ "+(current+1)+" / "+questions.length+" | คะแนน "+points;
+ document.getElementById("next").style.display="block";
+ document.getElementById("next").textContent=
+ current===questions.length-1?"ดูผลคะแนน":"ข้อต่อไป ➜";
+}
+
+function nextQuestion(){
+ current++;
+ if(current<questions.length){
+  showQuestion();
+ }else{
+  document.getElementById("game").style.display="none";
+  document.getElementById("result").style.display="block";
+  document.getElementById("score").textContent=points+" / 100 คะแนน";
+  document.getElementById("message").textContent=
+  points>=70?"ยอดเยี่ยม! ผ่านการฝึกแล้ว 🎊":"พยายามอีกนิดนะ ลองเล่นใหม่ได้เลย";
+ }
+}
+
+function restart(){
+ current=0;
+ points=0;
+ document.getElementById("game").style.display="block";
+ document.getElementById("result").style.display="none";
+ showQuestion();
+}
+showQuestion();
+</script>
+</body>
+</html>
