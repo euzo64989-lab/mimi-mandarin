@@ -193,6 +193,11 @@ function nextQuestion(){
  current++;
 
  if(current>=questions.length){
+  saveHistory(
+ "เกมฝึกพินอิน",
+ score,
+ score>=70?"ผ่าน":"ไม่ผ่าน"
+);
   document.querySelector(".container").innerHTML=`
    <div class="card">
     <h2>🎉 จบเกมแล้ว!</h2>
@@ -219,6 +224,20 @@ function speak(){
  });
 }
 
+ function saveHistory(game, score, result){
+ const history = JSON.parse(
+  localStorage.getItem("mimiHistory") || "[]"
+ );
+
+ history.push({
+  game: game,
+  score: score,
+  result: result,
+  date: new Date().toLocaleString("th-TH")
+ });
+
+ localStorage.setItem("mimiHistory",JSON.stringify(history));
+}
 showQuestion();
 </script>
 
