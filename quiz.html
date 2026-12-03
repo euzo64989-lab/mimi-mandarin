@@ -149,6 +149,20 @@ function nextQuestion(){
   score>=140?"🎉 ยอดเยี่ยม! ผ่านเกณฑ์ 70%":"💪 ยังไม่ผ่านเกณฑ์ 70% ลองฝึกอีกครั้งนะ";
  document.getElementById("bar").style.width="100%";
 }
+ function saveHistory(game, score, result){
+ const history = JSON.parse(
+  localStorage.getItem("mimiHistory") || "[]"
+ );
+
+ history.push({
+  game: game,
+  score: score,
+  result: result,
+  date: new Date().toLocaleString("th-TH")
+ });
+
+ localStorage.setItem("mimiHistory",JSON.stringify(history));
+}
 showQuestion();
 </script>
 </body>
