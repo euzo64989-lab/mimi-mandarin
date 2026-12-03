@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mimi Mandarin 🐼</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fff5e8;color:#70452e;font-family:Arial,sans-serif;text-align:center}
+header{background:#ffdfaa;padding:22px}
+main{max-width:600px;margin:20px auto;padding:15px}
+.card{background:white;padding:22px;margin:15px 0;border-radius:20px;box-shadow:0 4px 12px #e8d5bf}
+button{background:#f4b94f;color:#70452e;border:0;padding:13px;margin:5px;border-radius:12px;font-size:16px}
+button:disabled{opacity:.6}
+#answers{display:flex;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+<header>
+<h1>🐼 Mimi Mandarin</h1>
+<p>ผจญภัยในโลกภาษาจีน 🇨🇳</p>
+</header>
+<main>
+<div class="card">
+<h2>你好! ยินดีต้อนรับ</h2>
+<p>มาฝึกภาษาจีนกันเถอะ!</p>
+<h3>⭐ คะแนน: <span id="score">0</span></h3>
+<h3>🏆 เลเวล: <span id="level">1</span></h3>
+</div>
+<div class="card">
+<h2>📚 เกมทายคำศัพท์</h2>
+<h3 id="question"></h3>
+<div id="answers"></div>
+<p id="result"></p>
+<button onclick="nextQuestion()">ข้อถัดไป ➜</button>
+</div>
+</main>
+<script>
+const questions=[
+{q:"你好 แปลว่าอะไร?",a:["สวัสดี","ขอบคุณ","ลาก่อน"],c:"สวัสดี"},
+{q:"谢谢 แปลว่าอะไร?",a:["ขอโทษ","ขอบคุณ","สวัสดี"],c:"ขอบคุณ"},
+{q:"再见 แปลว่าอะไร?",a:["ลาก่อน","เพื่อน","น้ำ"],c:"ลาก่อน"},
+{q:"水 แปลว่าอะไร?",a:["ข้าว","น้ำ","ชา"],c:"น้ำ"},
+{q:"朋友 แปลว่าอะไร?",a:["ครู","เพื่อน","นักเรียน"],c:"เพื่อน"}
+];
+let score=0,current=0,answered=false;
+function showQuestion(){
+answered=false;
+let q=questions[current];
+document.getElementById("question").textContent=q.q;
+document.getElementById("result").textContent="";
+let area=document.getElementById("answers");
+area.innerHTML="";
+q.a.forEach(answer=>{
+let b=document.createElement("button");
+b.textContent=answer;
+b.onclick=()=>check(answer);
+area.appendChild(b);
+});
+}
+function check(answer){
+if(answered)return;
+answered=true;
+let q=questions[current];
+if(answer===q.c){
+score+=10;
+document.getElementById("result").textContent="🎉 ถูกต้อง +10 XP";
+}else{
+document.getElementById("result").textContent="💡 เฉลย: "+q.c;
+}
+document.getElementById("score").textContent=score;
+document.getElementById("level").textContent=Math.floor(score/50)+1;
+document.querySelectorAll("#answers button").forEach(b=>b.disabled=true);
+}
+function nextQuestion(){
+current=(current+1)%questions.length;
+showQuestion();
+}
+showQuestion();
+</script>
+</body>
+</html>
