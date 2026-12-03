@@ -165,9 +165,8 @@ function choose(el){
       a.classList.remove("selected");
       b.classList.remove("selected");
 
-      a.classList.add("correct");
-      b.classList.add("correct");
-
+      a.remove();
+      b.remove();
       matched++;
       score += 10;
 
