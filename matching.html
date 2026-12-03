@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mimi Mandarin - เกมจับคู่คำศัพท์</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#fff7ed;
+  color:#333;
+  padding:20px;
+}
+.container{
+  max-width:650px;
+  margin:auto;
+  text-align:center;
+}
+h1{color:#e87942}
+.info{
+  display:flex;
+  justify-content:space-around;
+  background:white;
+  padding:15px;
+  border-radius:15px;
+  margin:20px 0;
+}
+.board{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:12px;
+}
+.item{
+  background:white;
+  border:2px solid #f3c7a8;
+  border-radius:12px;
+  padding:18px 8px;
+  min-height:75px;
+  font-size:18px;
+  cursor:pointer;
+  transition:.2s;
+}
+.item.selected{
+  background:#ffedd5;
+  border-color:#f97316;
+}
+.item.correct{
+  background:#dcfce7;
+  border-color:#22c55e;
+  color:#15803d;
+  pointer-events:none;
+}
+.item.wrong{
+  background:#fee2e2;
+  border-color:#ef4444;
+}
+button{
+  border:0;
+  border-radius:12px;
+  padding:13px 22px;
+  background:#f97316;
+  color:white;
+  font-size:16px;
+  margin:15px 5px;
+  cursor:pointer;
+}
+#message{
+  min-height:30px;
+  margin:15px;
+  font-weight:bold;
+}
+.back{background:#64748b}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🐼 เกมจับคู่คำศัพท์</h1>
+<p>จับคู่คำศัพท์ภาษาจีนกับความหมายภาษาไทยให้ถูกต้อง</p>
+
+<div class="info">
+  <div>คะแนน<br><b id="score">0</b></div>
+  <div>จับคู่แล้ว<br><b id="progress">0/10</b></div>
+</div>
+
+<div class="board" id="board"></div>
+
+<div id="message">เลือกคำศัพท์ 2 ช่องที่มีความหมายตรงกัน</div>
+
+<button onclick="newGame()">เริ่มเกมใหม่</button>
+<button class="back" onclick="location.href='index.html'">กลับหน้าหลัก</button>
+
+</div>
+
+<script>
+const words = [
+ {cn:"你好",py:"Nǐ hǎo",th:"สวัสดี"},
+ {cn:"谢谢",py:"Xièxie",th:"ขอบคุณ"},
+ {cn:"学生",py:"Xuésheng",th:"นักเรียน"},
+ {cn:"老师",py:"Lǎoshī",th:"ครู"},
+ {cn:"学校",py:"Xuéxiào",th:"โรงเรียน"},
+ {cn:"朋友",py:"Péngyou",th:"เพื่อน"},
+ {cn:"电脑",py:"Diànnǎo",th:"คอมพิวเตอร์"},
+ {cn:"手机",py:"Shǒujī",th:"โทรศัพท์มือถือ"},
+ {cn:"再见",py:"Zàijiàn",th:"ลาก่อน"},
+ {cn:"中国",py:"Zhōngguó",th:"ประเทศจีน"}
+];
+
+let selected = [];
+let matched = 0;
+let score = 0;
+let locked = false;
+
+function newGame(){
+  selected=[];
+  matched=0;
+  score=0;
+  locked=false;
+  document.getElementById("score").textContent=score;
+  document.getElementById("progress").textContent="0/10";
+  document.getElementById("message").textContent="เลือกคำศัพท์ 2 ช่องที่มีความหมายตรงกัน";
+
+  let cards=[];
+  words.forEach((w,i)=>{
+    cards.push({id:i,text:w.cn+"<br>"+w.py});
+    cards.push({id:i,text:w.th});
+  });
+
+  cards.sort(()=>Math.random()-.5);
+
+  const board=document.getElementById("board");
+  board.innerHTML="";
+
+  cards.forEach(card=>{
+    const el=document.createElement("div");
+    el.className="item";
+    el.innerHTML=card.text;
+    el.dataset.id=card.id;
+    el.onclick=()=>choose(el);
+    board.appendChild(el);
+  });
+}
+
+function choose(el){
+  if(locked || el.classList.contains("correct") ||
+     selected.includes(el)) return;
+
+  el.classList.add("selected");
+  selected.push(el);
+
+  if(selected.length===2){
+    locked=true;
+    const [a,b]=selected;
+
+    if(a.dataset.id===b.dataset.id){
+      a.classList.remove("selected");
+      b.classList.remove("selected");
+      a.classList.add("correct");
+      b.classList.add("correct");
+
+      matched++;
+      score+=10;
+      document.getElementById("score").textContent=score;
+      document.getElementById("progress").textContent=matched+"/10";
+      document.getElementById("message").textContent="เก่งมาก! จับคู่ถูกต้อง 🎉";
+
+      selected=[];
+      locked=false;
+
+      if(matched===10){
+        document.getElementById("message").textContent=
+          "ยอดเยี่ยม! จบเกมแล้ว ได้ "+score+" คะแนน 🏆";
+      }
+    }else{
+      document.getElementById("message").textContent="ยังไม่ถูก ลองอีกครั้งนะ!";
+      setTimeout(()=>{
+        a.classList.remove("selected");
+        b.classList.remove("selected");
+        selected=[];
+        locked=false;
+      },700);
+    }
+  }
+}
+
+newGame();
+</script>
+</body>
+</html>
